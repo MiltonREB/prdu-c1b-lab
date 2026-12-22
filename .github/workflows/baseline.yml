@@ -1,0 +1,16 @@
+name: C1b exact baseline
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned public reference
+        run: curl --fail --location --retry 3 'https://raw.githubusercontent.com/willk30/optimization-certificates/c1ead4cfdde623a57d3a60f8b8abe56337095927/c1b-upper/results/C1b_trackA_18816_record.json' -o /tmp/baseline.json
+      - name: Exact verification
+        run: python3 verify_baseline.py /tmp/baseline.json
