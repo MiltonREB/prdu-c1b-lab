@@ -1,0 +1,83 @@
+name: TIR-06a simultaneous perturbation trial
+on:
+  push:
+    paths:
+      - '.github/workflows/tir-multi.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - run: |
+          curl -fsSL https://raw.githubusercontent.com/theslyprofessor/opt-certs-2026-12/fe2c00328f700e918dc24972cebde44234f5e412/C_1b_ub_v2/witness_c1b_n219136.i64le.xz -o seed.xz
+          echo '0bb323bf33e7def6eb487d5ebcebcf29e1e72c3d133b58b691600746783ce2f5  seed.xz' | sha256sum -c
+          python3 - <<'PY'
+          import lzma,struct,random
+          from fractions import Fraction
+          from decimal import Decimal,localcontext
+          n=219136; D=2**53
+          a=list(struct.unpack('<'+'q'*n,lzma.open('seed.xz','rb').read()))
+          def exact(a):
+              w=16
+              A=int.from_bytes(b''.join(x.to_bytes(w,'little') for x in a[::-1]),'little')
+              B=int.from_bytes(b''.join((D-x).to_bytes(w,'little') for x in a),'little')
+              c=(A*B).to_bytes(w*(2*n-1),'little')
+              return [int.from_bytes(c[i:i+w],'little') for i in range(0,len(c),w)]
+          c=exact(a); old=best=max(c)
+          assert old==3385499465470244961797830882387828228
+          rng=random.Random(42); accepted=0
+          for _ in range(480):
+              k=c.index(best)-n+1
+              def g(i):
+                  return (D-a[i+k] if 0<=i+k<n else 0)-(a[i-k] if 0<=i-k<n else 0)
+              ids=rng.sample(range(n),2048)
+              p=max((i for i in ids if a[i]>0),key=g) if _<48 else rng.choice(sorted((i for i in ids if a[i]>0),key=g)[-64:])
+              q=min((i for i in ids if a[i]<D),key=g) if _<48 else rng.choice(sorted((i for i in ids if a[i]<D),key=g)[:64])
+              if p==q: continue
+              t=min(a[p],D-a[q],2**(8+_%12) if _<48 else 2**(_%10))
+              if not t: continue
+              def at(i): return a[i] if 0<=i<n else 0
+              def bt(i): return D-a[i] if 0<=i<n else 0
+              v=[x+t*(bt(q+k)-bt(p+k)-at(q-k)+at(p-k))+t*t*((k==q-p)+(k==p-q)-2*(k==0)) for k,x in enumerate(c,-n+1)]
+              m=max(v)
+              if m<best:
+                  a[p]-=t; a[q]+=t; c=v; best=m; accepted+=1
+          assert best==3385499465470244943448906357726554069
+          multi=0
+          for z in range(32):
+              k=c.index(best)-n+1
+              ids=rng.sample(range(n),2048)
+              donors=sorted((i for i in ids if a[i]>0),key=g)[-64:]
+              receivers=sorted((i for i in ids if a[i]<D),key=g)[:64]
+              d={}
+              for p,q in zip(rng.sample(donors,2),rng.sample(receivers,2)):
+                  if p==q: continue
+                  t=min(a[p]+d.get(p,0),D-a[q]-d.get(q,0),2**(z%12))
+                  d[p]=d.get(p,0)-t; d[q]=d.get(q,0)+t
+              d={i:x for i,x in d.items() if x}
+              if not d: continue
+              assert sum(d.values())==0
+              v=[]
+              for k,x in enumerate(c,1-n):
+                  delta=sum(t*(bt(i+k)-at(i-k)-d.get(i+k,0)) for i,t in d.items())
+                  v.append(x+delta)
+              m=max(v)
+              if m<best:
+                  for i,t in d.items(): a[i]+=t
+                  c=v; best=m; multi+=1
+          print('multi accepted',multi)
+          assert c==exact(a)
+          assert 2*sum(a)==n*D and min(a)>=0 and max(a)<=D
+          with localcontext() as ctx:
+              ctx.prec=60
+              print('accepted',accepted,'M',best,'gain',Decimal(2*(old-best))/Decimal(n*D*D),'Q',Decimal(2*best)/Decimal(n*D*D))
+          open('candidate.i64le.xz','wb').write(lzma.compress(struct.pack('<'+'q'*n,*a)))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tir-multi-candidate
+          path: candidate.i64le.xz
+          retention-days: 1
