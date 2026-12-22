@@ -1,0 +1,89 @@
+name: TIR-08a global direction trial
+on:
+  push:
+    paths:
+      - '.github/workflows/tir-global.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51193404802
+          name: tir-backtrack-c-candidate
+      - run: |
+          sha256sum weighted.i64le.xz
+          python3 -m pip install numpy gmpy2
+          python3 - <<'PY'
+          import lzma,struct,heapq
+          n=219136; D=2**53; w=16
+          a=list(struct.unpack('<'+'q'*n,lzma.open('weighted.i64le.xz','rb').read()))
+          assert 2*sum(a)==n*D and min(a)>=0 and max(a)<=D
+          A=int.from_bytes(b''.join(x.to_bytes(w,'little') for x in a[::-1]),'little')
+          B=int.from_bytes(b''.join((D-x).to_bytes(w,'little') for x in a),'little')
+          raw=(A*B).to_bytes(w*(2*n-1),'little')
+          c=[int.from_bytes(raw[i:i+w],'little') for i in range(0,len(raw),w)]
+          M=max(c)
+          assert M==3385499465470244938156211409157514413
+          print('exact maximum',M,'active',c.count(M))
+          for gap in [0,10**12,10**15,10**18,10**20,10**22,10**24]:
+              print('gap',gap,'count',sum(M-x<=gap for x in c))
+          for i in heapq.nlargest(16,range(len(c)),key=c.__getitem__):
+              print('lag',i-n+1,'gap',M-c[i])
+          import numpy as np
+          import gmpy2
+          def exact(v):
+              A=gmpy2.mpz(int.from_bytes(b''.join(x.to_bytes(w,'little') for x in v[::-1]),'little'))
+              B=gmpy2.mpz(int.from_bytes(b''.join((D-x).to_bytes(w,'little') for x in v),'little'))
+              raw=int(A*B).to_bytes(w*(2*n-1),'little')
+              return max(int.from_bytes(raw[i:i+w],'little') for i in range(0,len(raw),w))
+          initial=M
+          accepted=0
+          for count in [8,32,128]:
+              rows=heapq.nlargest(count,range(len(c)),key=c.__getitem__)
+              x=np.array(a,dtype=np.float64)/D
+              g=np.zeros(n)
+              for j in rows:
+                  k=j-n+1
+                  if k>=0:
+                      g[:n-k]+=1-x[k:]
+                      g[k:]-=x[:n-k]
+                  else:
+                      h=-k
+                      g[h:]+=1-x[:n-h]
+                      g[:n-h]-=x[h:]
+              free=(x>1e-8)&(x<1-1e-8)
+              g[~free]=0
+              g[free]-=g[free].mean()
+              scale=np.max(np.abs(g))
+              if scale==0: continue
+              for step in [1024,64,4]:
+                  d=np.rint(-step*g/scale).astype(np.int64)
+                  err=int(d.sum())
+                  ids=np.flatnonzero(free)
+                  q,r=divmod(err,len(ids))
+                  d[ids]-=q
+                  d[ids[:r]]-=1
+                  v=[int(y)+int(t) for y,t in zip(a,d)]
+                  assert sum(v)==sum(a) and min(v)>=0 and max(v)<=D
+                  m=exact(v)
+                  print('trial',count,step,'gain',M-m)
+                  if m<M:
+                      a=v; M=m; accepted+=1
+                      break
+          assert exact(a)==M
+          print('accepted',accepted,'M',M,'gain numerator',initial-M)
+          open('global.i64le.xz','wb').write(lzma.compress(struct.pack('<'+'q'*n,*a)))
+          print('PASS')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tir-global-candidate
+          path: global.i64le.xz
+          retention-days: 1
