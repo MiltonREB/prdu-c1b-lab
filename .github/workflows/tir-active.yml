@@ -1,0 +1,39 @@
+name: TIR-07a active overlap diagnostic
+on:
+  push:
+    paths:
+      - '.github/workflows/tir-active.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51185453433
+          name: tir-multi-candidate
+      - run: |
+          sha256sum candidate.i64le.xz
+          python3 - <<'PY'
+          import lzma,struct,heapq
+          n=219136; D=2**53; w=16
+          a=list(struct.unpack('<'+'q'*n,lzma.open('candidate.i64le.xz','rb').read()))
+          assert 2*sum(a)==n*D and min(a)>=0 and max(a)<=D
+          A=int.from_bytes(b''.join(x.to_bytes(w,'little') for x in a[::-1]),'little')
+          B=int.from_bytes(b''.join((D-x).to_bytes(w,'little') for x in a),'little')
+          raw=(A*B).to_bytes(w*(2*n-1),'little')
+          c=[int.from_bytes(raw[i:i+w],'little') for i in range(0,len(raw),w)]
+          M=max(c)
+          assert M==3385499465470244943440745563454882202
+          print('exact maximum',M,'active',c.count(M))
+          for gap in [0,10**12,10**15,10**18,10**20,10**22,10**24]:
+              print('gap',gap,'count',sum(M-x<=gap for x in c))
+          for i in heapq.nlargest(16,range(len(c)),key=c.__getitem__):
+              print('lag',i-n+1,'gap',M-c[i])
+          print('PASS')
+          PY
