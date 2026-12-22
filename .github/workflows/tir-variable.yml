@@ -1,0 +1,75 @@
+name: TIR-07c5 variable active coverage
+on:
+  push:
+    paths:
+      - '.github/workflows/tir-variable.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51193404802
+          name: tir-backtrack-c-candidate
+      - run: |
+          sha256sum weighted.i64le.xz
+          python3 - <<'PY'
+          import lzma,struct,heapq
+          n=219136; D=2**53; w=16
+          a=list(struct.unpack('<'+'q'*n,lzma.open('weighted.i64le.xz','rb').read()))
+          assert 2*sum(a)==n*D and min(a)>=0 and max(a)<=D
+          A=int.from_bytes(b''.join(x.to_bytes(w,'little') for x in a[::-1]),'little')
+          B=int.from_bytes(b''.join((D-x).to_bytes(w,'little') for x in a),'little')
+          raw=(A*B).to_bytes(w*(2*n-1),'little')
+          c=[int.from_bytes(raw[i:i+w],'little') for i in range(0,len(raw),w)]
+          M=max(c)
+          assert M==3385499465470244938156211409157514413
+          print('exact maximum',M,'active',c.count(M))
+          for gap in [0,10**12,10**15,10**18,10**20,10**22,10**24]:
+              print('gap',gap,'count',sum(M-x<=gap for x in c))
+          for i in heapq.nlargest(16,range(len(c)),key=c.__getitem__):
+              print('lag',i-n+1,'gap',M-c[i])
+          initial=M
+          def at(i): return a[i] if 0<=i<n else 0
+          def bt(i): return D-a[i] if 0<=i<n else 0
+          accepted=0
+          for z in range(48):
+              rows=heapq.nlargest([2,4,8,16][(z//4)%4],range(len(c)),key=c.__getitem__)
+              ks=[j-n+1 for j in rows]
+              weights=([8,4,2]+[1]*13)[:len(rows)]
+              def score(i): return sum(wt*(bt(i+k)-at(i-k)) for wt,k in zip(weights,ks))
+              ids=range(z%4,n,4)
+              p=max((i for i in ids if a[i]>0),key=score)
+              q=min((i for i in ids if a[i]<D),key=score)
+              if p==q: continue
+              t=min(a[p],D-a[q],2**16)
+              while t:
+                  def value(j):
+                      k=j-n+1
+                      return c[j]+t*(bt(q+k)-bt(p+k)-at(q-k)+at(p-k))+t*t*((k==q-p)+(k==p-q)-2*(k==0))
+                  if all(value(j)<M for j in rows):
+                      v=[value(j) for j in range(len(c))]
+                      if max(v)<M:
+                          a[p]-=t; a[q]+=t; c=v; M=max(v); accepted+=1
+                          break
+                  t//=2
+          A=int.from_bytes(b''.join(x.to_bytes(w,'little') for x in a[::-1]),'little')
+          B=int.from_bytes(b''.join((D-x).to_bytes(w,'little') for x in a),'little')
+          raw=(A*B).to_bytes(w*(2*n-1),'little')
+          assert c==[int.from_bytes(raw[i:i+w],'little') for i in range(0,len(raw),w)]
+          assert 2*sum(a)==n*D and min(a)>=0 and max(a)<=D
+          print('accepted',accepted,'M',M,'gain numerator',initial-M)
+          open('weighted.i64le.xz','wb').write(lzma.compress(struct.pack('<'+'q'*n,*a)))
+          print('PASS')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tir-variable-candidate
+          path: weighted.i64le.xz
+          retention-days: 1
