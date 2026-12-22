@@ -1,0 +1,40 @@
+name: Tiruviluamala baseline replay
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/tiruviluamala-baseline.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Fetch pinned public witness and verifier
+        run: |
+          base=https://raw.githubusercontent.com/theslyprofessor/opt-certs-2026-12/fe2c00328f700e918dc24972cebde44234f5e412/C_1b_ub_v2
+          curl -fsSL "$base/witness_c1b_n219136.i64le.xz" -o witness_c1b_n219136.i64le.xz
+          curl -fsSL "$base/verify_c1b_ub_v2.py" -o verify_c1b_ub_v2.py
+          echo '0bb323bf33e7def6eb487d5ebcebcf29e1e72c3d133b58b691600746783ce2f5  witness_c1b_n219136.i64le.xz' | sha256sum -c
+          echo '200a08bd6f1c99a15291ba000bc78a8578e1e670abdc2a082c2a0168919f8b40  verify_c1b_ub_v2.py' | sha256sum -c
+      - name: Independent exact integer replay
+        run: |
+          python3 - <<'PY'
+          import lzma, struct, hashlib
+          raw=lzma.open('witness_c1b_n219136.i64le.xz','rb').read()
+          assert hashlib.sha256(raw).hexdigest()=='fbdabc2de36de44a896987e2be948242271499f9be8ee92aef5c40afc6c0a615'
+          n=219136; D=2**53
+          a=list(struct.unpack('<'+'q'*n,raw))
+          assert min(a)>=0 and max(a)<=D and 2*sum(a)==n*D
+          w=16
+          assert n*D*D < 2**(8*w)
+          A=int.from_bytes(b''.join(x.to_bytes(w,'little') for x in a[::-1]),'little')
+          B=int.from_bytes(b''.join((D-x).to_bytes(w,'little') for x in a),'little')
+          c=(A*B).to_bytes(w*(2*n-1),'little')
+          M=max(int.from_bytes(c[i:i+w],'little') for i in range(0,len(c),w))
+          assert M==3385499465470244961797830882387828228
+          print('Independent packing PASS',M)
+          PY
+      - name: Upstream replay
+        run: python3 -W error -O -I verify_c1b_ub_v2.py
