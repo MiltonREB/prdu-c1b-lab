@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: If you use this certificate, please cite the archived preprint.
+title: "An exact upper bound for Erdős's minimum overlap constant: MS21"
+type: software
+authors:
+  - family-names: Escobar Brunaud
+    given-names: Milton Roberto
+    orcid: "https://orcid.org/0009-0005-5155-5035"
+date-released: 2026-12-27
+version: MS21
+doi: 10.5281/zenodo.25695088
+url: "https://doi.org/10.5281/zenodo.25695088"
+preferred-citation:
+  type: report
+  title: "An exact upper bound for Erdős's minimum overlap constant: MS21"
+  authors:
+    - family-names: Escobar Brunaud
+      given-names: Milton Roberto
+      orcid: "https://orcid.org/0009-0005-5155-5035"
+  year: 2026
+  doi: 10.5281/zenodo.25695088
+  publisher: Zenodo

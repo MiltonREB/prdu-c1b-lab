@@ -1,0 +1,14 @@
+SHA256 PASS
+PASS 998244353 876543 coefficients
+PASS 1004535809 876543 coefficients
+PASS 469762049 876543 coefficients
+PASS 167772161 876543 coefficients
+PASS 1224736769 876543 coefficients
+PASS 2013265921 876543 coefficients
+CRT product 194869562544964662658731894651192026431553263208759297 > bound 149136233515173542259020115948335917571244032
+NTT/CRT uniqueness: PASS, zero discrepancies
+Python direct checks PASS
+Upper bound (ceiling) 0.380854836214104437705687
+CERTIFICATE PASS
+
+Replay recorded before inclusion of this log; the final archive manifest also covers this log.

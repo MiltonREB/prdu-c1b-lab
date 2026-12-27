@@ -1,0 +1,69 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage[T1]{fontenc}
+\title{An exact upper bound for Erd\H{o}s's minimum overlap constant: MS21}
+\author{Milton Roberto Escobar Brunaud}
+\date{27 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We exhibit a rational step-function witness giving
+$C_{1b}\leq 0.380854836214104437705687$.
+Its correlation maximum is certified using exact integer polynomial multiplication and an independent modular computation over six primes. The bound improves the lowest entry in the optimization constants registry snapshot of 27 December 2026 by approximately $2.35054\times10^{-11}$. This is a computational certificate, not a proof of optimality; independent external review is pending.
+\end{abstract}
+\section{Admissible witness and reduction}
+The constant $C_{1b}$ is the infimum of $\sup_{x\in[-2,2]}\int_{-1}^1 f(t)g(t+x)\,dt$ over measurable $f,g:[-1,1]\to[0,1]$ such that $f+g=1$ and $\int f=1$, extended by zero outside the interval.
+Partition $[-1,1]$ into $n=438272$ equal cells of width $\delta=2/n$.
+For integer heights $H_i\in[0,D]$, $D=2^{64}$, define $f=H_i/D$ and $g=1-f$ within cell $i$. The supplied witness satisfies $2\sum_i H_i=nD$, hence both integrals equal one.
+Set
+\[
+T(k)=\sum_{\substack{0\le i<n\\0\le i+k<n}}H_i(D-H_{i+k}).
+\]
+At $x=k\delta$ the correlation is $\delta T(k)/D^2$. For $x=(k+u)\delta$, $0\le u\le1$, each cell intersects the two corresponding translated cells in lengths $(1-u)\delta$ and $u\delta$ (zero-extended at the boundary). Consequently the correlation is the linear interpolation of the adjacent grid values, including zero at the outer endpoints. Therefore
+\[
+\sup_x\int f(t)g(t+x)\,dt=\frac{2\max_k T(k)}{nD^2}.
+\]
+\section{Exact computational certificate}
+The polynomial product
+\[
+\left(\sum_{i=0}^{n-1}H_{n-1-i}z^i\right)
+\left(\sum_{j=0}^{n-1}(D-H_j)z^j\right)
+\]
+has coefficient $T(k)$ at degree $n-1+k$. Since all coefficients are nonnegative and at most $nD^2<2^{192}$, evaluating at $z=2^{192}$ and multiplying integers recovers the full coefficient array without carry between blocks. The maximum among all $2n-1=876543$ coefficients is
+\[
+\begin{split}
+M&=28399627894504926183454203335819971735595860,\\
+nD^2/2&=74568116757586771129510057974167958785622016.
+\end{split}
+\]
+A maximizing shift is $k=-51916$; in the registry's opposite convention it is $+51916$.
+The exact quotient is $M/(nD^2/2)$, which implies the stated upward-rounded decimal.
+\newpage
+\section{Reproduction and independent arithmetic}
+The archive includes the binary witness (16-byte unsigned little-endian heights), two C++ checkers, a Python replay script and a checksum manifest. Run \texttt{python3 replay.py} on a little-endian Linux or WSL system with GCC, GMP headers and Python 3.
+The modular checker computes the entire linear product modulo each of the six primes
+\[
+998244353,\quad1004535809,\quad469762049,\quad167772161,
+\]
+\[
+1224736769,\quad2013265921.
+\]
+Their distinctness, primality, transform-root order, zero padding, coefficient agreement and the CRT uniqueness bound are checked. Because the product of the primes exceeds $nD^2$, agreement of all residues determines every coefficient uniquely within its allowed range. Python verifies the witness range and mass, selected signed shifts by direct summation, and the decimal ceiling by integer arithmetic. The local replay reports no discrepancies.
+\begin{quote}
+\small\textbf{Witness SHA-256:}\\
+\texttt{8b9a60f66e3d350b13f5d76052f15b54ca}\\
+\texttt{56de2f3e72684a048ab106a40701ca}
+\end{quote}
+\section{Comparison and scope}
+For the lowest upper-bound entry in the registry on 27 December 2026, Maj2026b-1b, the exact parameters are $N=876544$, $D_0=2^{50}$, $M_0=211593716563714129663181566368709233$. Subtracting the two exact quotients gives an improvement of $2.350537491959795\ldots\times10^{-11}$. The new witness has half as many cells and uses 14 additional denominator bits. This comparison is with the cited registry snapshot, not an exhaustive literature claim.
+\paragraph{Provenance and disclosure.}
+The witness descends from Eren Ercan's refinement of Filip Majchrzak's earlier construction, with BalAlperen, Sun, QUANT\AE GIS and Corollary Labs in the upstream chain. The numerical search, verification and text were prepared with AI assistance (OpenAI) under the author's direction. No independent external replay, formalization or peer review is claimed. The search engine is not included; the fixed witness and checkers suffice to reproduce the bound. The original upstream notices are retained.
+\section*{References}
+\begin{enumerate}
+\item T. Tao, \emph{Optimization Constants in Mathematics}, Erd\H{o}s minimum overlap constant, registry snapshot 27 Dec. 2026. \url{https://teorth.github.io/optimizationproblems/constants/1b.html}.
+\item F. Majchrzak, \emph{Two common cuts and a certified upper bound for minimum overlap}, 2026. \url{https://doi.org/10.5281/zenodo.25584372}.
+\item E. Ercan, \emph{Extremal functions and an $O(N^{1/3}\log N)$ error in Erd\H{o}s's minimum overlap problem}, 2026. \url{https://doi.org/10.5281/zenodo.25618379}.
+\end{enumerate}
+\end{document}

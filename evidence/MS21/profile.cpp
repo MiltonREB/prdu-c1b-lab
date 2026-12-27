@@ -1,0 +1,7 @@
+#include <gmpxx.h>
+#include <vector>
+#include <fstream>
+#include <iostream>
+#include <cassert>
+#include <cstdint>
+int main(int argc,char**argv){assert(argc==3);std::ifstream input(argv[1],std::ios::binary|std::ios::ate);assert(input);auto bytes=input.tellg();assert(bytes>0&&bytes%16==0);size_t n=size_t(bytes)/16;assert(n<=(1u<<20));input.close();std::vector<uint64_t> h(2*n),a(3*n),b(3*n),c(6*n);std::ifstream f(argv[1],std::ios::binary);f.read((char*)h.data(),16*n);assert(f.gcount()==16*n&&f.peek()==EOF);mpz_class D=mpz_class(1)<<64,mass=0,v,t;for(size_t i=0;i<n;i++){mpz_import(v.get_mpz_t(),2,-1,8,0,0,&h[2*i]);assert(v<=D);mass+=v;a[3*(n-1-i)]=h[2*i];a[3*(n-1-i)+1]=h[2*i+1];t=D-v;size_t cnt;mpz_export(&b[3*i],&cnt,-1,8,0,0,t.get_mpz_t());}assert(2*mass==n*D);mpz_class x,y,z,M=0;mpz_import(x.get_mpz_t(),a.size(),-1,8,0,0,a.data());mpz_import(y.get_mpz_t(),b.size(),-1,8,0,0,b.data());z=x*y;size_t cnt;mpz_export(c.data(),&cnt,-1,8,0,0,z.get_mpz_t());assert(cnt<=c.size());std::ofstream(argv[2],std::ios::binary).write((char*)c.data(),24*(2*n-1));long k=0;for(size_t i=0;i<2*n-1;i++){mpz_import(v.get_mpz_t(),3,-1,8,0,0,&c[3*i]);if(v>M){M=v;k=long(i)-long(n)+1;}}mpz_class direct=0;for(long i=std::max(0L,-k);i<std::min(long(n),long(n)-k);i++){mpz_import(v.get_mpz_t(),2,-1,8,0,0,&h[2*i]);mpz_import(t.get_mpz_t(),2,-1,8,0,0,&h[2*(i+k)]);direct+=v*(D-t);}assert(direct==M);std::cout<<M<<" "<<k<<"\n"<<n*D*D/2<<"\nPASS\n";}

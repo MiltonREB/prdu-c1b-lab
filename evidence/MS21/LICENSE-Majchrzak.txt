@@ -1,0 +1,10 @@
+Filip Majchrzak, Two common cuts and a certified upper bound for minimum
+overlap, v1.0 (2026), https://doi.org/10.5281/zenodo.25584372
+
+The file majchrzak.json is the original Erdos36/witness.json with a new
+filename. It is included under the Creative Commons Attribution 4.0
+International licence, https://creativecommons.org/licenses/by/4.0/.
+The original archive's MIT notice is reproduced in LICENSE-upper.txt.
+
+Eren Ercan's refinement.json contains the separate signed changes to its
+integer heights. Their application is specified in verify_upper.py.

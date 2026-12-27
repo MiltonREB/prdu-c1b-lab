@@ -1,0 +1,15 @@
+{
+  "id": "C1b-MS21",
+  "n": 438272,
+  "D": "18446744073709551616",
+  "M": "28399627894504926183454203335819971735595860",
+  "lag": -51916,
+  "denominator": "74568116757586771129510057974167958785622016",
+  "upper_24": "0.380854836214104437705687",
+  "witness_sha256": "8b9a60f66e3d350b13f5d76052f15b54ca56de2f3e72684a048ab106a40701ca",
+  "n_coefficients": 876543,
+  "date": "2026-12-27",
+  "author": "Milton Roberto Escobar Brunaud",
+  "encoding": "16 bytes unsigned little-endian per cell",
+  "status": "local computational verification with AI assistance"
+}

@@ -1,0 +1,19 @@
+name: MS21 exact certificate replay
+on:
+  push:
+    branches: ["evidence/ms21"]
+    paths:
+      - "evidence/MS21/**"
+      - ".github/workflows/ms21-replay.yml"
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GMP and compiler
+        run: sudo apt-get update && sudo apt-get install -y g++ libgmp-dev python3
+      - name: Replay the immutable certificate
+        run: python3 evidence/MS21/reproduce.py
