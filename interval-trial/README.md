@@ -1,0 +1,5 @@
+# LB02 interval trial
+
+This experiment uses the Rust interval routines and tree by [Alperen Bal](https://github.com/BalAlperen/erdos36-1b-lb-038076/tree/6a0bf74d79830d0b9ed72b30482403d09d63932c) (MIT), following Eren Ercan's analytic framework. The workflow obtains the source with its license and replaces the scheduling and reporting portion after traversal. No cache is used. The line T printed by upstream during setup indicates the baseline only. Each PASS gives the actual tested decimal rounded up internally, along with the job index, type, node, record and normalized diagnostic margin.
+
+Every partition starts at 0.3807601 and moves down the ordered list after an unsuccessful check. BLOCK identifies an obstruction to this replay, not a mathematical upper limit. An exclusion or conditional tightening validated at a larger threshold remains valid at a smaller one by restriction of the hypothesis. Therefore the minimum of all passing thresholds can be used when all 47,539 records have been checked. The aggregate requires complete coverage. A successful numerical replay is subject to review of the analytic argument and checker.
