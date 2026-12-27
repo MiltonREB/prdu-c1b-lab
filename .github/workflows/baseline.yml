@@ -1,6 +1,7 @@
 name: C1b exact baseline
 on:
   push:
+    branches-ignore: [prdu-lb-c1b]
   workflow_dispatch:
 permissions:
   contents: read

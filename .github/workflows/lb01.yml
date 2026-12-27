@@ -1,0 +1,82 @@
+name: C1b LB01 - Bal2026f replay and threshold trial
+on:
+  push:
+    branches: [prdu-lb-c1b]
+    paths:
+      - '.github/workflows/lb01.yml'
+      - 'lower-bound/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: c1b-lb01-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: BalAlperen/erdos36-1b-lb-038076
+          ref: 6a0bf74d79830d0b9ed72b30482403d09d63932c
+          path: bal-reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify pinned data and install dependencies
+        run: |
+          cd bal-reference
+          echo '58ab5a7011ee04148a077e5696e0f05979f0402b53d41069fe065897a07b93b2  SHA256SUMS' | sha256sum -c
+          sha256sum -c SHA256SUMS
+          test "$(find tree -maxdepth 1 -name '*.npz' | wc -l)" -eq 47
+          rm -f verify/ver1_tab.npz
+          python -m pip install numpy==2.2.6 mpmath==1.3.0
+      - name: Reconstruct full tree and check assigned partition
+        run: |
+          mkdir -p evidence
+          set -o pipefail
+          timeout --signal=TERM --kill-after=30s 60m python lower-bound/replay.py run bal-reference ${{ matrix.shard }} evidence --workers 4 2>&1 | tee evidence/run.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lb01-shard-${{ matrix.shard }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
+  aggregate:
+    if: always()
+    needs: replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lb01-shard-*
+          path: evidence
+      - name: Check partition coverage and strongest common threshold
+        run: python3 lower-bound/replay.py aggregate evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lb01-summary
+          path: lb-summary.json
+          if-no-files-found: warn
