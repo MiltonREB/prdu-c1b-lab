@@ -1,6 +1,6 @@
-# C1b lower-bound campaign LB03 (candidate)
+# C1b lower-bound campaign LB03
 
-Target: strictly greater than the decimal `0.3807601` for the C1b minimum-overlap constant, as defined in the [optimizationproblems catalogue](https://github.com/teorth/optimizationproblems/blob/main/constants/1b.md). This would improve the published Bal2026f decimal threshold of `0.38076` by `1e-7`, and the preceding LB02 campaign threshold of `0.38076000151` by `9.849e-8`. **This is a candidate until complete replay is successful.** No claim of independent acceptance, a new theorem, or a formal proof in Lean is made here.
+Target: strictly greater than the decimal `0.3807601` for the C1b minimum-overlap constant, as defined in the [optimizationproblems catalogue](https://github.com/teorth/optimizationproblems/blob/main/constants/1b.md). This improves the published Bal2026f decimal threshold of `0.38076` by `1e-7`, and the preceding LB02 campaign threshold of `0.38076000151` by `9.849e-8`. **The complete Python replay passed all 47,539 checks.** The [completed evidence](completed/README.md) includes the original partitions and the seven successful supplementary rechecks. External peer review remains pending.
 
 ## Provenance and scope
 

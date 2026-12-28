@@ -1,0 +1,123 @@
+{
+  "candidate_sha256": "9f882fbcfae1edd5e269f5c7756566e65df8f7038759eb6e5b7b2a717aabbd06",
+  "checks": 47539,
+  "complete": true,
+  "fingerprint": "c14b7ef8844f74059a00386d0d1a665a220216b233dea302d9f5427bb1951a98",
+  "minimum_leaf_margin": [
+    45689,
+    "leaf",
+    38329,
+    "0.3807601",
+    7.217051814154837e-10
+  ],
+  "numpy_recheck": "2.3.5",
+  "passed": {
+    "imp": 27559,
+    "leaf": 19980
+  },
+  "rechecked": [
+    24972,
+    27152,
+    30045,
+    31045,
+    33350,
+    33371,
+    39643
+  ],
+  "resolved": [
+    24972,
+    27152,
+    30045,
+    31045,
+    33350,
+    33371,
+    39643
+  ],
+  "source_partitions": {
+    "0": {
+      "meta_sha256": "6a65b0581007fcf887942e7b91b822ca31097ab4bb017817adc0513377272267",
+      "numpy": "2.2.6",
+      "results_sha256": "ec047d7c36d21e71a125d19ddef3b95f727e5af15ec2a3a01515052096e5c2d1"
+    },
+    "1": {
+      "meta_sha256": "f62dd60e1493ab2fe58725df70f6bf68134014cf2c250fbbed8690acdba6a7e6",
+      "numpy": "2.2.6",
+      "results_sha256": "84602a1128ebd88478daff0649be07da484e62ee31f3d7c50cc5217448d77bad"
+    },
+    "2": {
+      "meta_sha256": "6ed3cce481fd6d04ee3faed1c058eddc13e424a65a63c40ef3730b729d252d52",
+      "numpy": "2.2.6",
+      "results_sha256": "314d6ec5e37d6b255944983def24d923e53b48c71f714d87c7a421c73b1d7d4f"
+    },
+    "3": {
+      "meta_sha256": "7ff0baca1ec0d294953dd1939779e731ef4a55078bc6d54978425d98f7450bbe",
+      "numpy": "2.2.6",
+      "results_sha256": "af98cdb14dfe6e2bfae300c006f122a50e8e1bd4a91ddca5898b6f85fe70c041"
+    },
+    "4": {
+      "meta_sha256": "ce770491edacfd56623001690e6d66183920b93184208f354756ff358c41dc01",
+      "numpy": "2.2.6",
+      "results_sha256": "c46869be9ebe41815d47aa39807e3793386718813e520b1365e55cc45f7b6053"
+    },
+    "5": {
+      "meta_sha256": "40e26511930bb245fa04aee60e30458b6ab4acdf822fd388380e3b74d38a82a2",
+      "numpy": "2.2.6",
+      "results_sha256": "b71b8483f9122d30b68b5b306032dc75acae097ad2fa1787288159fe1e532b1e"
+    },
+    "6": {
+      "meta_sha256": "5416ecd927d0551f2cd887b79abcb3c3428741e9373beb07eabd6018104f3c6a",
+      "numpy": "2.2.6",
+      "results_sha256": "252d406c6b0a8948aa5db19af52dd982385eaddfaed0650e3e0b2f94d5b74781"
+    },
+    "7": {
+      "meta_sha256": "7a5d876511b3fdd2022b6c2f347465aaed9fc443b42c2d93effdba8c748147ae",
+      "numpy": "2.2.6",
+      "results_sha256": "4d195cfb876e72a4f6c4e12536caa33700571f23c045d0751d5716354f30e013"
+    },
+    "8": {
+      "meta_sha256": "89a1510e3044d13f7c31069a5075627e1eaa119a9dbbbea2dd11fd7ea11e4c5b",
+      "numpy": "2.2.6",
+      "results_sha256": "7506d0d650f7796ffd49c49929645d5c07ae727fda7473e82565e46f9303dcb9"
+    },
+    "9": {
+      "meta_sha256": "fa38a4b1a54fb8229e198420c98d0bb8ee466903f69c9fbc4b89b6efdced58e6",
+      "numpy": "2.2.6",
+      "results_sha256": "0667e295545ca610cf99ea02dffcd4b32b6bd72e7b194fe7e7321ce232c0f4eb"
+    },
+    "10": {
+      "meta_sha256": "4c991d2c5aaf087e97529028e63e72e3636c30e027da56adc546a32e748f908a",
+      "numpy": "2.2.6",
+      "results_sha256": "55ec8418d74b12418de75465c7d48f25cb1b327b53596ce95b20dc1d2eef5774"
+    },
+    "11": {
+      "meta_sha256": "b8fd9d43f4761f02fca04b127e159235f97b1f9b84b75f739b70b712471ce31b",
+      "numpy": "2.2.6",
+      "results_sha256": "06e58b9c7be642512eca83db6c1924906c6e10a1c6fb520994d92703ff665218"
+    },
+    "12": {
+      "meta_sha256": "92bfa1d4a79d6a1e1b3c202e47bb6cce4b544da035748e77de938f58d353378e",
+      "numpy": "2.2.6",
+      "results_sha256": "2e7e1bde4b3aa1c56ee0eef800433ca77b9e1fe668589fda5c9b320876466bbc"
+    },
+    "13": {
+      "meta_sha256": "34e7adc6157be8f0ab18ffea51d1a2827149c6cbb14a57241ca8178d7aef0a73",
+      "numpy": "2.2.6",
+      "results_sha256": "c729272a0315cef64ecd41171ed2ce6e2f193bd8cdf97967ed3231b4dd6f980a"
+    },
+    "14": {
+      "meta_sha256": "b3911a0d1f96e05b08f7bc1131e17f57e046b5a4d41b29ec22d873880bb59a3f",
+      "numpy": "2.2.6",
+      "results_sha256": "7a75dd9f6a0e9fa946cbb8390e9ea714789cc56fc8583345bd6c40de3462cba4"
+    },
+    "15": {
+      "meta_sha256": "26d18f22342384ba3141efa810515c7fef3ce7d7b9bb642a369a8887e7a24c9b",
+      "numpy": "2.2.6",
+      "results_sha256": "0ecc54c93983eca7d8d33e8583207d9e4ae5557dc18a48be71097437b0fb4792"
+    }
+  },
+  "source_run_id": 52197279941,
+  "strict": true,
+  "target_decimal": "0.3807601",
+  "unresolved": [],
+  "upstream_commit": "6a0bf74d79830d0b9ed72b30482403d09d63932c"
+}
