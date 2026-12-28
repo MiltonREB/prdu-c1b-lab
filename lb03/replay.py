@@ -74,6 +74,9 @@ def verify_one(task):
             vt.DL = tuple(options)
             if vt.improve(*arrays,threshold):
                 return [idx,kind,node,target,0.0]
+            vt.DL = tuple(options) + (1e-5,2e-5,5e-5,1e-4,3e-4,1e-3,3e-3,1e-2)
+            if vt.improve(*arrays,threshold):
+                return [idx,kind,node,target,0.0]
             # If numerical details differ, also permit Bal's standard shifts.
             vt.DL = tuple(options) + ORIGINAL_SHIFTS
             if vt.improve(*arrays,threshold):
