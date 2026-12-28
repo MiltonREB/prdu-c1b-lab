@@ -1,0 +1,116 @@
+name: C1b LB12-C0 Structural Diagnosis
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [prdu-lb-c1b]
+    paths: ['.github/workflows/lb12-diagnose.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        include:
+          - job: 7409
+            mode: A
+            scale: '1'
+          - job: 7412
+            mode: A
+            scale: '1'
+          - job: 7413
+            mode: A
+            scale: '1'
+          - job: 7416
+            mode: A
+            scale: '1'
+          - job: 7417
+            mode: A
+            scale: '1'
+          - job: 10726
+            mode: A
+            scale: '1'
+          - job: 22879
+            mode: A
+            scale: '1'
+          - job: 36896
+            mode: A
+            scale: '1'
+          - job: 38463
+            mode: A
+            scale: '1'
+
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Dependencies
+        run: |
+          pip install numpy==2.2.6 scipy==1.15.3 mpmath==1.3.0
+
+      - name: Reference
+        run: |
+          git init bal-reference
+          git -C bal-reference remote add origin https://github.com/BalAlperen/erdos36-1b-lb-038076.git
+          git -C bal-reference fetch --depth=1 origin 6a0bf74d79830d0b9ed72b30482403d09d63932c
+          git -C bal-reference checkout --detach FETCH_HEAD
+          test "$(git -C bal-reference rev-parse HEAD)" = 6a0bf74d79830d0b9ed72b30482403d09d63932c
+
+      - name: Integrity
+        run: |
+          (cd bal-reference && sha256sum -c SHA256SUMS)
+          sha256sum -c lb03/SHA256SUMS
+          sha256sum -c lb04/SHA256SUMS
+          sha256sum -c lb10/SHA256SUMS
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: LB12-THRESHOLD-REPLAY
+          path: prior12
+          run-id: '52310703795'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB11-*
+          path: prior11
+          run-id: '52309590417'
+          github-token: ${{ github.token }}
+
+      - name: Hybrid recovery
+        env:
+          LB11_SCALE: ${{ matrix.scale }}
+        run: |
+          set -o pipefail
+          mkdir -p results_lb10
+          export LB11_SEED="$PWD/prior/leaf_${{ matrix.job }}.json"
+          timeout 10m python -B lb12/diagnose.py \
+            bal-reference \
+            '${{ matrix.job }}' \
+            '${{ matrix.mode }}' \
+            results_lb10 \
+            --seconds 480 | tee results_lb10/run.log
+
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: LB12-C0-${{ matrix.job }}-${{ matrix.mode }}-${{ matrix.scale }}
+          path: results_lb10/
+          retention-days: 60
