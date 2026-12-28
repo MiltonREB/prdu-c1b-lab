@@ -1,0 +1,120 @@
+{
+  "target": "0.380760151",
+  "run": 52309590417,
+  "commit": "844366b71aa3908770a5246bb4db36695dda8128",
+  "reference_commit": "6a0bf74d79830d0b9ed72b30482403d09d63932c",
+  "complete": true,
+  "strict": true,
+  "counts": {
+    "imp": 27559,
+    "leaf": 19980
+  },
+  "unresolved": [],
+  "rechecked": 100,
+  "checks_sha256": "5e1cea4513a1c93de3bf75faa66817c46e82f689748e70c2ce04adc01c632d9b",
+  "scope": "Archived LB04 receipt plus fresh supplemental checks; independent full replay pending",
+  "artifacts": [
+    {
+      "id": 18056980082,
+      "name": "LB11-30800-A-30",
+      "digest": "sha256:60035954209586fc4cd6b23ad0345b3f9bac25b7b94fee05a190113b7949c9a9",
+      "expires_at": "2027-02-26T13:56:52Z"
+    },
+    {
+      "id": 18056670796,
+      "name": "LB11-30800-B-1",
+      "digest": "sha256:e6acbd494d1950e713456efcf257b4100a309065ebbf96d49b797c7233b90c40",
+      "expires_at": "2027-02-26T13:56:42Z"
+    },
+    {
+      "id": 18056555963,
+      "name": "LB11-30800-A-3",
+      "digest": "sha256:b0d44ed37ce2fd88577dbdca9636b6566aed45d6cef6417766b9c74efb047c4e",
+      "expires_at": "2027-02-26T13:56:41Z"
+    },
+    {
+      "id": 18056550967,
+      "name": "LB11-30800-B-0.3",
+      "digest": "sha256:2d63e4421474173bee155cbf5aa1875d80af5e9c7957a4ba776219d333a1b0b7",
+      "expires_at": "2027-02-26T13:56:39Z"
+    },
+    {
+      "id": 18056420865,
+      "name": "LB11-30800-B-3",
+      "digest": "sha256:84c4d5e23984a459a5340b423afd435525458686fd62f1938079a48f343908e5",
+      "expires_at": "2027-02-26T13:56:46Z"
+    },
+    {
+      "id": 18056355927,
+      "name": "LB11-30800-B-10",
+      "digest": "sha256:6b9e4348f612496e546c78c8d7fd1c1ed41caa1d771351c7f6d53090705e94d6",
+      "expires_at": "2027-02-26T13:56:42Z"
+    },
+    {
+      "id": 18056241486,
+      "name": "LB11-30800-A-1",
+      "digest": "sha256:994fbb7d2154378839d33e2d40850bdf3daf6ae84beaca9f6585311c2be20004",
+      "expires_at": "2027-02-26T13:56:48Z"
+    },
+    {
+      "id": 18056016729,
+      "name": "LB11-30800-A-0.3",
+      "digest": "sha256:6df8e4ea9f1fc93bb19c638dcefe38343b63fcebb373dac3ba932e3174619984",
+      "expires_at": "2027-02-26T13:56:49Z"
+    },
+    {
+      "id": 18055766941,
+      "name": "LB11-30800-B-30",
+      "digest": "sha256:75f49b35494efa7eb11bde012ffc14b15a3aa0f73cbc298aaa9bc00654c03032",
+      "expires_at": "2027-02-26T13:56:54Z"
+    },
+    {
+      "id": 18055667538,
+      "name": "LB11-30800-A-10",
+      "digest": "sha256:576548bfa4e333705c9cfda8043c240234ae4e642534603d92b02ff4020656d8",
+      "expires_at": "2027-02-26T13:56:46Z"
+    },
+    {
+      "id": 18055627084,
+      "name": "LB11-7688-A-1",
+      "digest": "sha256:a927b20437d5db6b1f600d5c0911c601a36015df2e5fe914fbf4cb55f623bf36",
+      "expires_at": "2027-02-26T13:56:45Z"
+    },
+    {
+      "id": 18055577333,
+      "name": "LB11-21169-B-1",
+      "digest": "sha256:aadc7ce048410f398d91175a7f7bf637af6c43179b8500d6aaab70a703f3e696",
+      "expires_at": "2027-02-26T13:56:36Z"
+    },
+    {
+      "id": 18055342584,
+      "name": "LB11-21169-A-1",
+      "digest": "sha256:4a71feb5f269e0132cdacb7eeb686bd5373b5d04afa4e1363e29f7f2628dd4f6",
+      "expires_at": "2027-02-26T13:56:52Z"
+    },
+    {
+      "id": 18055123165,
+      "name": "LB11-GLOBAL-AUDIT",
+      "digest": "sha256:f270ec58442769edf6afe1e76a6c5d51972033d259dc12dd9cb67804985de1ce",
+      "expires_at": "2027-03-28T13:56:00Z"
+    },
+    {
+      "id": 18054999779,
+      "name": "LB11-7688-B-1",
+      "digest": "sha256:8372092deb271ee0dc77a2ab573185b0289e89ae6595e9e85403d973dd282ff0",
+      "expires_at": "2027-02-26T13:56:41Z"
+    },
+    {
+      "id": 18054609055,
+      "name": "LB11-30800-A-0.1",
+      "digest": "sha256:98ca5e824923f12d64edb2ad3d79e439e87730f7da09072b30adfae2364bab92",
+      "expires_at": "2027-02-26T13:56:44Z"
+    },
+    {
+      "id": 18054599180,
+      "name": "LB11-30800-B-0.1",
+      "digest": "sha256:dddf67b51afb072a1163ce985ddfa407730379e8197edaaa6ee7c46f1bb67acd",
+      "expires_at": "2027-02-26T13:56:35Z"
+    }
+  ]
+}
