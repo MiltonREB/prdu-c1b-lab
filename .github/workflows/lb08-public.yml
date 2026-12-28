@@ -1,0 +1,62 @@
+name: C1b LB08 public threshold audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [prdu-lb-c1b]
+    paths: ['.github/workflows/lb08-public.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        target: ['0.38076014', '0.380760151', '0.38076020']
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencies
+        run: pip install numpy==2.2.6 scipy==1.15.3 mpmath==1.3.0
+      - name: Reference
+        run: |
+          git init bal-reference
+          git -C bal-reference remote add origin https://github.com/BalAlperen/erdos36-1b-lb-038076.git
+          git -C bal-reference fetch --depth=1 origin 6a0bf74d79830d0b9ed72b30482403d09d63932c
+          git -C bal-reference checkout --detach FETCH_HEAD
+          test "$(git -C bal-reference rev-parse HEAD)" = 6a0bf74d79830d0b9ed72b30482403d09d63932c
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lb04-*
+          path: lb04-archives
+          run-id: '52201577316'
+          github-token: ${{ github.token }}
+          merge-multiple: false
+      - name: Integrity
+        run: |
+          (cd bal-reference && sha256sum -c SHA256SUMS)
+          sha256sum -c lb03/SHA256SUMS
+          sha256sum -c lb04/SHA256SUMS
+      - name: Replay threshold
+        run: |
+          set -o pipefail
+          mkdir -p results_lb08
+          timeout 55m python -B lb08/audit_thresholds.py bal-reference lb04-archives '${{ matrix.target }}' results_lb08 --workers 4 | tee results_lb08/run.log
+      - name: Preserve public evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: LB08-${{ matrix.target }}
+          path: results_lb08/
+          retention-days: 60
+          if-no-files-found: warn
