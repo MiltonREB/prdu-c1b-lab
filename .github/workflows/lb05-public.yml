@@ -43,8 +43,8 @@ jobs:
       - name: Integrity
         run: |
           (cd bal-reference && sha256sum -c SHA256SUMS)
-          (cd lb03 && sha256sum -c SHA256SUMS)
-          (cd lb04 && sha256sum -c SHA256SUMS)
+          sha256sum -c lb03/SHA256SUMS
+          sha256sum -c lb04/SHA256SUMS
 
       - name: Recover leaves
         run: |
