@@ -18,6 +18,8 @@ p.add_argument("mode", choices=["A", "B"])
 p.add_argument("out", type=Path)
 p.add_argument("--seconds", type=int, default=3000)
 a = p.parse_args()
+a.source = a.source.resolve()
+a.out = a.out.resolve()
 
 a.out.mkdir(parents=True, exist_ok=True)
 dest = a.out / f"leaf_{a.job}.json"
