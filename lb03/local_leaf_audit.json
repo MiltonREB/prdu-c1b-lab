@@ -1,0 +1,26 @@
+{
+  "campaign": "LB03",
+  "target_decimal": "0.3807601",
+  "threshold_binary64": "1714791044477553/4503599627370496",
+  "upstream_commit": "6a0bf74d79830d0b9ed72b30482403d09d63932c",
+  "leafs_total": 19980,
+  "leafs_initial_pass": 19131,
+  "leafs_pass_after_upstream_fallback": 848,
+  "leafs_pass_after_local_tightening": 1,
+  "leafs_pass": 19980,
+  "leafs_unresolved": 0,
+  "minimum_reported_positive_margin": 7.217051814154837e-10,
+  "minimum_margin_job": 45689,
+  "final_leaf_revision": {
+    "job": 33177,
+    "node": 27790,
+    "positive_margin": 1.0538498152745407e-07
+  },
+  "candidate_data_sha256": "9f882fbcfae1edd5e269f5c7756566e65df8f7038759eb6e5b7b2a717aabbd06",
+  "source_log_sha256": {
+    "work/allleaves.jsonl": "310255070d721bab461cde9c9bece9688b40eb62c38d2312e7e2f65c290e08e5",
+    "work/leaf_fallback.jsonl": "ea14ae2836b613beaeaa79921621e638dfb646e0b8f8d6578735cd80c8ddbb77",
+    "work/fix33177.log": "760219223324dc98a9d12f654302b1b7efc30779f10f2afd246175dad229ae0d"
+  },
+  "limitations": "Local leaf-stage verification using upstream Python rounding bounds; full 27559 branch tightening checks and complete interval replay are still required. Not a global bound or independent review."
+}
