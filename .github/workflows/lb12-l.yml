@@ -1,0 +1,435 @@
+name: C1b LB12-L Frontier Recovery
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [prdu-lb-c1b]
+    paths: ['.github/workflows/lb12-l.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        include:
+          - job: 7409
+            mode: B
+            scale: '1'
+            seed: '0'
+            rank: '0'
+            policy: hybrid
+            slot: 0
+            nosplit: '1'
+            region: '600'
+            resume: LB12-K-3
+          - job: 7409
+            mode: B
+            scale: '3'
+            seed: '0'
+            rank: '0'
+            policy: hybrid
+            slot: 1
+            nosplit: '1'
+            region: '900'
+            resume: LB12-K-3
+          - job: 7409
+            mode: B
+            scale: '10'
+            seed: '0'
+            rank: '0'
+            policy: coordinate
+            slot: 2
+            nosplit: '1'
+            region: '600'
+            resume: LB12-K-3
+          - job: 7409
+            mode: B
+            scale: '30'
+            seed: '0'
+            rank: '0'
+            policy: random
+            slot: 3
+            nosplit: '1'
+            region: '600'
+            resume: LB12-K-3
+          - job: 7409
+            mode: B
+            scale: '3'
+            seed: '0'
+            rank: '0'
+            policy: hybrid
+            slot: 4
+            nosplit: '0'
+            region: '480'
+            resume: LB12-K-3
+          - job: 7409
+            mode: B
+            scale: '10'
+            seed: '0'
+            rank: '0'
+            policy: hybrid
+            slot: 5
+            nosplit: '0'
+            region: '480'
+            resume: LB12-K-4
+          - job: 7409
+            mode: A
+            scale: '3'
+            seed: '0'
+            rank: '0'
+            policy: hybrid
+            slot: 6
+            nosplit: '0'
+            region: '240'
+          - job: 7409
+            mode: A
+            scale: '10'
+            seed: '0'
+            rank: '0'
+            policy: coordinate
+            slot: 7
+            nosplit: '0'
+            region: '240'
+          - job: 7412
+            mode: A
+            scale: '3'
+            seed: '0'
+            rank: '0'
+            policy: hybrid
+            slot: 8
+            nosplit: '0'
+            region: '240'
+          - job: 7412
+            mode: B
+            scale: '10'
+            seed: '0'
+            rank: '0'
+            policy: hybrid
+            slot: 9
+            nosplit: '0'
+            region: '480'
+            resume: LB12-K-13
+          - job: 7413
+            mode: A
+            scale: '3'
+            seed: '0'
+            rank: '0'
+            policy: hybrid
+            slot: 10
+            nosplit: '0'
+            region: '240'
+          - job: 7413
+            mode: B
+            scale: '10'
+            seed: '0'
+            rank: '0'
+            policy: hybrid
+            slot: 11
+            nosplit: '0'
+            region: '480'
+          - job: 7416
+            mode: A
+            scale: '10'
+            seed: '0'
+            rank: '0'
+            policy: random
+            slot: 12
+            nosplit: '0'
+            region: '240'
+          - job: 7416
+            mode: B
+            scale: '3'
+            seed: '0'
+            rank: '0'
+            policy: hybrid
+            slot: 13
+            nosplit: '0'
+            region: '480'
+          - job: 7417
+            mode: A
+            scale: '3'
+            seed: '0'
+            rank: '0'
+            policy: hybrid
+            slot: 14
+            nosplit: '0'
+            region: '240'
+          - job: 7417
+            mode: B
+            scale: '3'
+            seed: '0'
+            rank: '0'
+            policy: hybrid
+            slot: 15
+            nosplit: '0'
+            region: '480'
+            resume: LB12-K-9
+
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Dependencies
+        run: |
+          pip install numpy==2.2.6 scipy==1.15.3 mpmath==1.3.0
+
+      - name: Reference
+        run: |
+          git init bal-reference
+          git -C bal-reference remote add origin https://github.com/BalAlperen/erdos36-1b-lb-038076.git
+          git -C bal-reference fetch --depth=1 origin 6a0bf74d79830d0b9ed72b30482403d09d63932c
+          git -C bal-reference checkout --detach FETCH_HEAD
+          test "$(git -C bal-reference rev-parse HEAD)" = 6a0bf74d79830d0b9ed72b30482403d09d63932c
+
+      - name: Integrity
+        run: |
+          (cd bal-reference && sha256sum -c SHA256SUMS)
+          sha256sum -c lb03/SHA256SUMS
+          sha256sum -c lb04/SHA256SUMS
+          sha256sum -c lb10/SHA256SUMS
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: LB12-THRESHOLD-REPLAY
+          path: prior12
+          run-id: '52310703795'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB11-*
+          path: prior11
+          run-id: '52309590417'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB12-C-*
+          path: priorB
+          run-id: '52318221723'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB12-I-*
+          path: priorI
+          run-id: '52367248005'
+          github-token: ${{ github.token }}
+
+      - name: Recover historical public candidates with retry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p priorK
+          for pair in '52348131337 F' '52351588538 G' '52357207995 H' '52376074311 J' '52387765425 K'; do
+            read -r run stage <<< "$pair"
+            for attempt in 1 2 3; do
+              if gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern "LB12-$stage-[0-9]*" --dir priorK; then break; fi
+              if [ "$attempt" = 3 ]; then exit 1; fi
+              sleep 10
+            done
+          done
+
+      - name: Guided recovery
+        env:
+          LB11_SCALE: ${{ matrix.scale }}
+          LB12_SEED_INDEX: ${{ matrix.seed }}
+          LB12_SPLIT_RANK: ${{ matrix.rank }}
+          LB12_SLOT: ${{ matrix.slot }}
+          LB12_POLICY: ${{ matrix.policy }}
+          LB12_FRONTIER: best
+          LB12_NO_SPLIT: ${{ matrix.nosplit }}
+          LB12_REGION_SECONDS: ${{ matrix.region }}
+          LB12_RESUME: ${{ matrix.resume || '' }}
+        run: |
+          set -o pipefail
+          mkdir -p results_lb10
+          python -m py_compile lb12/recover_l.py
+          timeout 60m python -B lb12/recover_l.py bal-reference '${{ matrix.job }}' '${{ matrix.mode }}' results_lb10 --seconds 3300 | tee results_lb10/run.log
+
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: LB12-L-${{ matrix.slot }}
+          path: results_lb10/
+          retention-days: 60
+
+  global-audit:
+    needs: recover
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Dependencies
+        run: |
+          pip install numpy==2.2.6 scipy==1.15.3 mpmath==1.3.0
+
+      - name: Reference
+        run: |
+          git init bal-reference
+          git -C bal-reference remote add origin https://github.com/BalAlperen/erdos36-1b-lb-038076.git
+          git -C bal-reference fetch --depth=1 origin 6a0bf74d79830d0b9ed72b30482403d09d63932c
+          git -C bal-reference checkout --detach FETCH_HEAD
+          test "$(git -C bal-reference rev-parse HEAD)" = 6a0bf74d79830d0b9ed72b30482403d09d63932c
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lb04-*
+          path: lb04-archives
+          run-id: '52201577316'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB10-*
+          path: lb10-results
+          run-id: '52298822677'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB11-*
+          path: lb10-results
+          run-id: '52309590417'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB12-*
+          path: lb10-results
+          run-id: '52312712542'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB12-C-*
+          path: lb10-results
+          run-id: '52318221723'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB12-D-*
+          path: lb10-results
+          run-id: '52324591718'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB12-E2-[0-9]*
+          path: lb10-results
+          run-id: '52338629549'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB12-F-[0-9]*
+          path: lb10-results
+          run-id: '52348131337'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB12-G-[0-9]*
+          path: lb10-results
+          run-id: '52351588538'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB12-H-[0-9]*
+          path: lb10-results
+          run-id: '52357207995'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB12-J-[0-9]*
+          path: lb10-results
+          run-id: '52376074311'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: LB12-H-GLOBAL-AUDIT
+          path: prior_h_receipt
+          run-id: '52357207995'
+          github-token: ${{ github.token }}
+
+      - name: Restore verified H candidates for independent fresh replay
+        run: |
+          echo '801e30b10204433cfef66be603f3ac2c33b88b95770ab35bc078109937bf9bb9  prior_h_receipt/checks.ndjson' | sha256sum -c -
+          python - <<'PYTHON'
+          import json
+          from pathlib import Path
+          out=Path("lb10-results/H-verified")
+          out.mkdir(parents=True,exist_ok=True)
+          for line in Path("prior_h_receipt/checks.ndjson").read_text().splitlines():
+              row=json.loads(line)
+              if row["status"]=="PASS" and row["target"]=="0.38076020" and row.get("choice") is not None:
+                  row["status"]="LOCAL_PASS"
+                  (out/f'leaf_{row["job"]}.json').write_text(json.dumps(row))
+          assert (out/"leaf_38463.json").is_file(), "Known H candidate missing"
+          PYTHON
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB12-K-[0-9]*
+          path: lb10-results
+          run-id: '52387765425'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB12-L-[0-9]*
+          path: lb10-results
+
+      - name: Integrity
+        run: |
+          (cd bal-reference && sha256sum -c SHA256SUMS)
+          sha256sum -c lb03/SHA256SUMS
+          sha256sum -c lb04/SHA256SUMS
+          sha256sum -c lb10/SHA256SUMS
+
+      - name: Global audit
+        run: |
+          set -o pipefail
+          mkdir -p results_global
+          timeout 55m python -B lb12/audit.py \
+            bal-reference lb04-archives \
+            0.38076020 results_global \
+            --workers 4 | tee results_global/run.log
+
+      - name: Preserve global certificate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: LB12-L-GLOBAL-AUDIT
+          path: results_global/
+          retention-days: 90
+
