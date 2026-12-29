@@ -1,4 +1,4 @@
-name: C1b LB15 | build offline public replay tools
+name: C1b LB15 | build offline x86-64-v3 public replay tools
 on:
   push:
     branches: [prdu-lb-c1b]
@@ -29,15 +29,15 @@ jobs:
           rustc --version | tee compiler.txt
           sed '/^fn main()/,$d' dyn_verify_v2.rs > local.rs
           cat ../lb15/box_replay.rs >> local.rs
-          rustc -A warnings --edition 2021 -O -C strip=symbols local.rs -o box_replay
-          rustc --edition 2021 -O -C strip=symbols dyn_verify_v2.rs -o checker
+          rustc -A warnings --edition 2021 -O -C target-cpu=x86-64-v3 -C strip=symbols local.rs -o box_replay
+          rustc --edition 2021 -O -C target-cpu=x86-64-v3 -C strip=symbols dyn_verify_v2.rs -o checker
           mkdir lower
           cp dyn_verify_v2.rs lower/
           PYTHONPATH=../lb15 python3 -c 'from scope import generate; generate()'
-          rustc -A warnings --edition 2021 -O -C strip=symbols scope.rs -o paths
+          rustc -A warnings --edition 2021 -O -C target-cpu=x86-64-v3 -C strip=symbols scope.rs -o paths
           sha256sum box_replay checker paths *.rs LICENSE compiler.txt | tee SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: LB15-public-checkers
+          name: LB15-public-checkers-avx2
           path: deliver/
           retention-days: 7
