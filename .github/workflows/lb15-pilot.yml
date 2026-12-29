@@ -1,0 +1,61 @@
+name: C1b LB15-A | 48 paths, interval diagnostics
+on:
+  push:
+    branches: [prdu-lb-c1b]
+    paths: ['.github/workflows/lb15-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lb15-pilot-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  pilot:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ['0.3807603','0.3807604','0.3807606','0.3807610']
+    timeout-minutes: 70
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            lb15
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pin inputs from BalAlperen and SonnyChecksIn
+        run: |
+          set -euo pipefail
+          mkdir results
+          git init upstream
+          git -C upstream fetch --depth=1 https://github.com/BalAlperen/erdos36-1b-lb-038076.git 6a0bf74d79830d0b9ed72b30482403d09d63932c
+          git -C upstream checkout --detach FETCH_HEAD
+          (cd upstream && echo '58ab5a7011ee04148a077e5696e0f05979f0402b53d41069fe065897a07b93b2  SHA256SUMS' | sha256sum -c - && sha256sum -c SHA256SUMS)
+          git init sonny
+          git -C sonny fetch --depth=1 https://github.com/SonnyChecksIn/erdos36-1b-bounds.git efd7b2ed8529c11edb9f55014fb46b3f8f2f6d04
+          git -C sonny checkout --detach FETCH_HEAD
+          ln -s sonny/lower lower
+          cp lower/LICENSE results/LICENSE-Sonny
+          cp upstream/LICENSE results/LICENSE-BalAlperen
+          python -m pip install numpy==2.3.5
+          python -I upstream/verify/export.py upstream/tree full.bin
+          python lb15/scope.py prepare
+          sha256sum full.bin lower/dyn_verify_v2.rs lower/patch_v2.bin scope.rs > results/inputs.txt
+          rustc --version | tee results/rust.txt
+          rustc --edition 2021 -O scope.rs -o scope
+      - name: Replay selected paths only
+        env:
+          T: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          timeout 60m ./scope full.bin "$T" "$(nproc)" results/failed.bin lower/patch_v2.bin | tee results/run.log
+          python lb15/scope.py "$T" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: LB15-A-${{ matrix.target }}
+          path: results/
+          retention-days: 30
