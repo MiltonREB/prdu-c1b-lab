@@ -2,7 +2,7 @@
 import sys,json,math,flint
 from pathlib import Path
 from flint import arb as A, arb_mat as Mat, ctx
-ctx.prec=192
+ctx.prec=1536
 def require(ok,msg):
     if not ok: raise ValueError(msg)
 def exact(x):
