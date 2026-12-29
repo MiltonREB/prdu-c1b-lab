@@ -38,6 +38,8 @@ def prepare(ids):
     print('SCOPE',len(ids),'leaves',len(keep),'nodes')
     Path('keep').write_text(' '.join(map(str,sorted(keep))))
     Path('results/scope.json').write_text(json.dumps(dict(ids=sorted(ids),records=sum(counts[i] for i in keep))))
+    generate()
+def generate():
     src=Path('lower/dyn_verify_v2.rs').read_text()
     def replace(old,new):
         nonlocal src
