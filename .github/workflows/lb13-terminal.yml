@@ -1,0 +1,64 @@
+name: C1b LB13-B Terminal Arb continuation
+on:
+  push:
+    branches: [prdu-lb-c1b]
+    paths:
+      - '.github/workflows/lb13-terminal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: c1b-lb13-terminal-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  NUMEXPR_NUM_THREADS: '1'
+  PYTHONUNBUFFERED: '1'
+jobs:
+  path:
+    strategy:
+      fail-fast: false
+      matrix:
+        leaf: [28499, 38463]
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '52529739849'
+          name: LB13-B-${{ matrix.leaf }}
+          path: results
+          github-token: ${{ github.token }}
+      - run: |
+          set -euo pipefail
+          python -m pip install python-flint==0.8.0
+          sha256sum -c results/SHA256SUMS
+          case ${{ matrix.leaf }} in
+            28499)
+              echo "e50a730c787df412a44ec08255473e533d99434eaff2537aa0cfe87916beb487  results/path.txt" | sha256sum -c
+              echo "83ba3639accd56a701c0a1b98e1a5f14e320819e3767d1cbfd27c2fee64ba9d1  results/terminal.txt" | sha256sum -c
+              echo "2288cc824d26a978a243284850305f8adea73853505d75e1053ff8776183c52b  results/run.log" | sha256sum -c
+              ;;
+            38463)
+              echo "c01df365868e81f802afc04fe01afccd4bc007641f017cbb843c6cfdcf44a1ec  results/path.txt" | sha256sum -c
+              echo "88af2e4cbed09e673d6bfbf350faf54b2d787af2479aa14630793248028cecbd  results/terminal.txt" | sha256sum -c
+              echo "6c4698ed9a4eee1c2cc24d70a14c2baec7289f3fb64608bc8ec52bf28be48937  results/run.log" | sha256sum -c
+              ;;
+            *) exit 1 ;;
+          esac
+          grep -F 'PASS odd ${{ matrix.leaf }},' results/run.log
+          python -B lb13/even_arb.py results | tee results/even.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: LB13-even-${{ matrix.leaf }}
+          path: results/even.log
