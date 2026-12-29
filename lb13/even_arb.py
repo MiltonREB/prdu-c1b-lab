@@ -12,7 +12,7 @@ out=Path(sys.argv[1])
 lines=(out/'path.txt').read_text().splitlines()
 job,node=map(int,lines[0].split())
 require(lines[-4]==f'leaf {node}', 'terminal')
-mu,lo,hi=[list(map(exact,json.loads(s))) for s in (out/'terminal.txt').read_text().splitlines()]
+mu,lo,hi=[list(map(exact,json.loads(s))) for s in (out/'terminal.txt').read_text().replace(r'\n','\n').splitlines()]
 y=[exact(max(0.,float(x))) for x in lines[-3].split()]
 lam=list(map(exact,lines[-2].split()))
 ct=list(map(int,lines[-1].split()))
