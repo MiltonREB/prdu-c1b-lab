@@ -1,0 +1,97 @@
+name: C1b LB15-C | resume incomplete interval paths
+on:
+  push:
+    branches: [prdu-lb-c1b]
+    paths: ['.github/workflows/lb15-continue.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: lb15-continue-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  sweep:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    timeout-minutes: 70
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            lb15
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pin inputs from BalAlperen and SonnyChecksIn
+        run: |
+          set -euo pipefail
+          mkdir results
+          git init upstream
+          git -C upstream fetch --depth=1 https://github.com/BalAlperen/erdos36-1b-lb-038076.git 6a0bf74d79830d0b9ed72b30482403d09d63932c
+          git -C upstream checkout --detach FETCH_HEAD
+          (cd upstream && echo '58ab5a7011ee04148a077e5696e0f05979f0402b53d41069fe065897a07b93b2  SHA256SUMS' | sha256sum -c - && sha256sum -c SHA256SUMS)
+          git init sonny
+          git -C sonny fetch --depth=1 https://github.com/SonnyChecksIn/erdos36-1b-bounds.git efd7b2ed8529c11edb9f55014fb46b3f8f2f6d04
+          git -C sonny checkout --detach FETCH_HEAD
+          ln -s sonny/lower lower
+          cp lower/LICENSE results/LICENSE-Sonny
+          cp upstream/LICENSE results/LICENSE-BalAlperen
+          python -m pip install numpy==2.3.5
+          python -I upstream/verify/export.py upstream/tree full.bin
+          python lb15/continue_sweep.py ${{ matrix.shard }}
+          sha256sum full.bin lower/dyn_verify_v2.rs lower/patch_v2.bin scope.rs > results/inputs.txt
+          rustc --version | tee results/rust.txt
+          rustc --edition 2021 -O -C target-cpu=x86-64-v3 scope.rs -o scope
+      - name: Check one threshold and save failed boxes immediately
+        run: |
+          set -euo pipefail
+          rc=0
+          timeout 62m ./scope full.bin "$(cat results/target)" "$(nproc)" - lower/patch_v2.bin > results/run.log || rc=$?
+          tail -4 results/run.log
+          if (( rc == 124 )); then echo 'Partial coverage' >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          if (( rc )); then exit "$rc"; fi
+          python lb15/continue_sweep.py check | cut -c1-140
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: LB15-C-${{ matrix.shard }}
+          path: results/
+          retention-days: 30
+  join:
+    needs: sweep
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            lb15
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB15-shard-*
+          path: prior/
+          run-id: '52561887157'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB15-C-*
+          path: new/
+      - run: |
+          set -eo pipefail
+          python3 lb15/continue_sweep.py join | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: LB15-C-summary
+          path: |
+            audit.csv
+            summary.json
+            *.pending.json
+          retention-days: 60
