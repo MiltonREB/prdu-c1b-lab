@@ -1,0 +1,97 @@
+name: C1b LB12-N Ancestor Bound Replay
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [prdu-lb-c1b]
+    paths: ['.github/workflows/lb12-n.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        mode: [repeat, deep, deepest, shift]
+
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      LB12_N_MODE: ${{ matrix.mode }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Dependencies
+        run: |
+          pip install numpy==2.2.6 scipy==1.15.3 mpmath==1.3.0
+
+      - name: Reference
+        run: |
+          git init bal-reference
+          git -C bal-reference remote add origin https://github.com/BalAlperen/erdos36-1b-lb-038076.git
+          git -C bal-reference fetch --depth=1 origin 6a0bf74d79830d0b9ed72b30482403d09d63932c
+          git -C bal-reference checkout --detach FETCH_HEAD
+          test "$(git -C bal-reference rev-parse HEAD)" = 6a0bf74d79830d0b9ed72b30482403d09d63932c
+
+      - name: Integrity
+        run: |
+          (cd bal-reference && sha256sum -c SHA256SUMS)
+          sha256sum -c lb03/SHA256SUMS
+          sha256sum -c lb04/SHA256SUMS
+          sha256sum -c lb10/SHA256SUMS
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lb04-*
+          path: lb04-archives
+          run-id: '52201577316'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: LB12-K-GLOBAL-AUDIT
+          path: priorKreceipt
+          run-id: '52387765425'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: LB11-GLOBAL-AUDIT
+          path: prior11receipt
+          run-id: '52309590417'
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LB12-K-[0-9]*
+          path: priorK
+          run-id: '52387765425'
+          github-token: ${{ github.token }}
+
+      - name: Replay tightened ancestor bounds
+        run: |
+          set -o pipefail
+          mkdir -p results_n
+          python -m py_compile lb12/audit_ancestors.py
+          timeout 55m python -B lb12/audit_ancestors.py bal-reference lb04-archives '0.38076020' results_n --workers 4 | tee results_n/run.log
+
+      - name: Preserve audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: LB12-N-${{ matrix.mode }}
+          path: results_n/
+          retention-days: 90
